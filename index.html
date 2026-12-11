@@ -215,6 +215,29 @@ background:linear-gradient(90deg,#00060f 0,#00060f 40%,rgba(0,6,15,.6) 62%,rgba(
 .tabs button[aria-selected=true]{color:#1b1306;border-color:#f3cf72;background:linear-gradient(180deg,#f8dc86,#e2b04a 60%,#c58f33);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 16px -6px rgba(226,176,74,.7)}
 .tabs button[aria-selected=true]::before{content:"";position:absolute;left:50%;bottom:3px;width:5px;height:5px;background:#1b1306;opacity:.5;transform:translateX(-50%) rotate(45deg)}
 .tabs button[aria-selected=true]:hover{color:#1b1306;filter:brightness(1.07)}
+/* ===== v5: total ao lado, seletor de quantidade e cores dos itens-base ===== */
+:root{--b1:#1f7a55;--b2:#2f78c4;--b3:#b8860b}
+@media (prefers-color-scheme:dark){:root{--b1:#5fd1a0;--b2:#5aa0e0;--b3:#f2c94c}}
+[data-b=S1]{--bc:var(--b1)}[data-b=S2]{--bc:var(--b2)}[data-b=B]{--bc:var(--b3)}
+.step[data-b]{border-left-color:var(--bc)}
+.step[data-b]:not(.off):hover{border-left-color:var(--bc)}
+.step[data-b] h3 span,li[data-b] span,.mat[data-b] span,.att [data-b],.lgd [data-b]{color:var(--bc);font-weight:600}
+[data-b] .ic{border-color:var(--bc);box-shadow:0 0 0 1px var(--bc),0 0 10px -3px var(--bc)}
+.lgd{display:flex;gap:16px;flex-wrap:wrap;flex-basis:100%;font-size:.92rem}
+.lgd [data-b]::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--bc);margin-right:6px;vertical-align:-1px}
+.qty{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding:16px 20px;margin-bottom:14px;border:1px solid var(--acc);border-radius:12px;background:color-mix(in srgb,var(--acc) 9%,var(--card));box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 14%,transparent)}
+.qt b{display:block;font:700 1.4rem/1.1 "Barlow Condensed","Barlow",sans-serif}
+.qt span{color:var(--mute);font-size:.92rem}
+.stp{display:flex;align-items:center;gap:8px;margin-left:auto}
+.stp .qb{width:48px;height:48px;border-radius:10px;border:1px solid var(--acc);background:var(--card);color:var(--acc);font:700 1.7rem/1 "Barlow",sans-serif;cursor:pointer;transition:background .15s,color .15s,transform .15s}
+.stp .qb:hover{background:var(--acc);color:#14100a;transform:translateY(-2px)}.stp .qb:active{transform:scale(.94)}
+.stp .nq{width:88px;height:48px;text-align:center;font:700 1.7rem "Barlow Condensed","Barlow",sans-serif;border-radius:10px;border:2px solid var(--acc);background:var(--bg);color:var(--ink)}
+.split{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+.side{scroll-margin-top:76px}.side h2:first-child{margin-top:0}
+.jump{margin-left:auto;font:600 .9rem "Barlow",sans-serif;padding:8px 14px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer;transition:background .15s,color .15s}
+.jump:hover{background:var(--acc);color:#14100a}
+@media (min-width:1100px){.split{grid-template-columns:minmax(0,1.3fr) minmax(370px,1fr);align-items:start}.side{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;padding:0 8px 10px 0}.side .grid{grid-template-columns:1fr!important}.jump{display:none}}
+@media (max-width:700px){.stp{margin-left:0;width:100%;justify-content:center}.stp .nq{flex:1;max-width:140px}}
 </style>
 </head>
 <body>
@@ -281,6 +304,8 @@ es:{
 const tx=(s,...a)=>((D[LANG]&&D[LANG][s])||s).replace(/\{(\d)\}/g,(_,i)=>a[i]);
 Object.assign(D.en,{"Já feito":"Done","Zerar":"Reset","Lista de compras":"Shopping list","Escolha as peças para somar os materiais de todas elas.":"Pick the pieces to add up their materials.","Incluir itens-base":"Include base items","Nenhuma peça selecionada.":"No pieces selected.","Total das peças selecionadas":"Total for selected pieces","Asmodianos":"Asmodians","Guard":"Guard"});
 Object.assign(D.es,{"Já feito":"Hecho","Zerar":"Restablecer","Lista de compras":"Lista de compras","Escolha as peças para somar os materiais de todas elas.":"Elige las piezas para sumar sus materiales.","Incluir itens-base":"Incluir objetos base","Nenhuma peça selecionada.":"Ninguna pieza seleccionada.","Total das peças selecionadas":"Total de las piezas seleccionadas","Asmodianos":"Asmodianos","Guard":"Guard"});
+Object.assign(D.en,{"Quantos itens-base você quer fazer?":"How many base items do you want to make?","A cadeia Dragon Lord completa usa 3.":"The full Dragon Lord chain uses 3.","Ver total de materiais":"See total materials"});
+Object.assign(D.es,{"Quantos itens-base você quer fazer?":"¿Cuántos objetos base quieres hacer?","A cadeia Dragon Lord completa usa 3.":"La cadena Dragon Lord completa usa 3.","Ver total de materiais":"Ver total de materiales"});
 /* ===== progresso salvo e facção ===== */
 let STORE={hv:{},hb:{},done:{},n:{},sel:{},lh:{},incB:true},FAC="E";
 try{Object.assign(STORE,JSON.parse(localStorage.getItem("aion2state")||"{}"));FAC=localStorage.getItem("aion2fac")||"E"}catch(e){}
@@ -354,23 +379,25 @@ function mountItem(c0){
  let c=facCfg(c0);
  const root=document.getElementById(c.id),NM=Object.assign({},MN,c.names),IM=Object.assign({},IC,c.icons);
  const I=(k,sm,q)=>ic(k,NM[k]||k,sm,q,IM[k]);
+ const bt=k=>k==="S1"||k==="S2"||k==="B"?` data-b="${k}"`:"";
  const st={v:"d",combo:false,ex:true,N:STORE.n[c.id]||3,mode:"exp",pres:false,dx:true,hv:sref("hv",c.id),hb:sref("hb",c.id),done:sdone(c.id),pc:c.base.map((b,i)=>({p:PC[i].p,c:25}))};
  root.innerHTML=`<div class="bar"><div class="seg" role="group"><button data-v="d" aria-pressed="true">${tx("Cadeia Dragon Lord")}</button><button data-v="b" aria-pressed="false">${tx("Item-base (até o Artisan’s Splendent)")}</button></div><button class="rs" type="button">${tx("Zerar")}</button></div>
-<div class="vd"><div class="bar"><div class="chain cd"></div></div>
-<h2>${tx("Etapas")}</h2><div class="grid sg"></div><div class="sc"></div><h2>${tx("Total de materiais")}</h2><p class="note" style="margin-bottom:8px">${tx("Digite quanto você já tem para ver o que falta.")}</p><div class="grid tg td"></div></div>
-<div class="vb" hidden><div class="bar"><label class="n">${tx("Artisan’s Splendent (quantidade):")} <input type="number" class="nq" min="1" value="${STORE.n[c.id]||3}"></label><label class="chk"><input type="checkbox" class="dx" checked> ${tx("Detalhar")} ${c.xl||(c.xp.k==="dec"?"Decoration":"Orichalcum Ingot")}</label><div class="chain cb"></div></div>
-<p class="note sb"></p><h2>${tx("Crafts")}</h2><div class="grid bg"></div><h2>${tx("Total de materiais")}</h2><p class="note" style="margin-bottom:8px">${tx("Valores arredondados para cima. A cadeia Dragon Lord usa 3 itens-base.")}</p><div class="grid tg tb"></div><p class="cost xn"></p></div>
+<div class="vd"><div class="bar"><div class="chain cd"></div><button class="jump" type="button">↓ ${tx("Ver total de materiais")}</button></div>
+<div class="split"><div class="mainc"><h2>${tx("Etapas")}</h2><div class="grid sg"></div><div class="sc"></div></div><aside class="side"><h2>${tx("Total de materiais")}</h2><p class="note" style="margin-bottom:8px">${tx("Digite quanto você já tem para ver o que falta.")}</p><div class="grid tg td"></div></aside></div></div>
+<div class="vb" hidden><div class="qty"><div class="qt"><b>${tx("Quantos itens-base você quer fazer?")}</b><span>${tx("A cadeia Dragon Lord completa usa 3.")}</span></div><div class="stp"><button type="button" class="qb" data-d="-1" aria-label="-1">−</button><input type="number" class="nq" min="1" value="${STORE.n[c.id]||3}"><button type="button" class="qb" data-d="1" aria-label="+1">+</button></div><div class="lgd"><span data-b="S1">Splendent</span><span data-b="S2">Expert’s Splendent</span><span data-b="B">Artisan’s Splendent</span></div></div>
+<div class="bar"><label class="chk"><input type="checkbox" class="dx" checked> ${tx("Detalhar")} ${c.xl||(c.xp.k==="dec"?"Decoration":"Orichalcum Ingot")}</label><div class="chain cb"></div><button class="jump" type="button">↓ ${tx("Ver total de materiais")}</button></div>
+<div class="split"><div class="mainc"><p class="note sb"></p><h2>${tx("Crafts")}</h2><div class="grid bg"></div></div><aside class="side"><h2>${tx("Total de materiais")}</h2><p class="note" style="margin-bottom:8px">${tx("Valores arredondados para cima. A cadeia Dragon Lord usa 3 itens-base.")}</p><div class="grid tg tb"></div><p class="cost xn"></p></aside></div></div>
 `;
  const q=x=>root.querySelector(x),qa=x=>root.querySelectorAll(x);
  function fill(el,t,order,hv){
   const o=[...order.filter(k=>t[k]),...Object.keys(t).filter(k=>!order.includes(k)&&t[k])];
-  el.innerHTML=o.map(k=>{const h=hv[k]||0,f=Math.max(t[k]-h,0);return `<div class="tc${f?"":" full"}"><div class="mat">${I(k)}<span>${NM[k]||k}</span></div><div class="nums"><div><small>${tx("Necessário")}</small><b style="color:var(--acc)">${fmt(t[k])}</b></div><div><small>${tx("Tenho")}</small><input class="have" type="number" min="0" inputmode="numeric" data-k="${k}" value="${h||""}" aria-label="${tx("Quantidade de {0} que você tem",NM[k]||k)}"></div><div><small>${tx("Falta")}</small><b class="${f?"bad":"ok"}">${f?fmt(f):"ok"}</b></div></div></div>`}).join("");
+  el.innerHTML=o.map(k=>{const h=hv[k]||0,f=Math.max(t[k]-h,0);return `<div class="tc${f?"":" full"}"><div class="mat"${bt(k)}>${I(k)}<span>${NM[k]||k}</span></div><div class="nums"><div><small>${tx("Necessário")}</small><b style="color:var(--acc)">${fmt(t[k])}</b></div><div><small>${tx("Tenho")}</small><input class="have" type="number" min="0" inputmode="numeric" data-k="${k}" value="${h||""}" aria-label="${tx("Quantidade de {0} que você tem",NM[k]||k)}"></div><div><small>${tx("Falta")}</small><b class="${f?"bad":"ok"}">${f?fmt(f):"ok"}</b></div></div></div>`}).join("");
   el.querySelectorAll(".have").forEach(inp=>inp.addEventListener("input",()=>{const k=inp.dataset.k;hv[k]=Math.max(parseInt(inp.value)||0,0);const f=Math.max(t[k]-hv[k],0),b=inp.closest(".nums").lastElementChild.lastElementChild;b.textContent=f?fmt(f):"ok";b.className=f?"bad":"ok";inp.closest(".tc").classList.toggle("full",!f);saveS()}));
  }
  function rd(){
   const act=c.dragon.filter((s,i)=>!st.done[i]);
   q(".cd").innerHTML=c.dragon.map((s,i)=>`${i?"<i>›</i>":""}<span title="${s.n}" class="${st.done[i]?"sk":""}">${I(s.k)}</span>`).join("");
-  q(".sg").innerHTML=c.dragon.map((s,i)=>{const off=!!st.done[i];return `<div class="step${off?" off":""}"><h3>${I(s.k)}<span>${i+1}. ${s.n}</span></h3><div class="meta">${fx(tx(s.meta))}</div><label class="chk dn"><input type="checkbox" data-i="${i}"${off?" checked":""}> ${tx("Já feito")}</label><ul>${Object.entries(s.m).map(([k,v])=>`<li>${I(k,1,v)}<span>${NM[k]||k}</span></li>`).join("")}</ul></div>`}).join("");
+  q(".sg").innerHTML=c.dragon.map((s,i)=>{const off=!!st.done[i];return `<div class="step${off?" off":""}"><h3>${I(s.k)}<span>${i+1}. ${s.n}</span></h3><div class="meta">${fx(tx(s.meta))}</div><label class="chk dn"><input type="checkbox" data-i="${i}"${off?" checked":""}> ${tx("Já feito")}</label><ul>${Object.entries(s.m).map(([k,v])=>`<li${bt(k)}>${I(k,1,v)}<span>${NM[k]||k}</span></li>`).join("")}</ul></div>`}).join("");
   qa(".dn input").forEach(x=>x.onchange=()=>{st.done[+x.dataset.i]=x.checked?1:0;saveS();rd()});
   const t={};act.forEach(s=>{for(const k in s.m)t[k]=(t[k]||0)+s.m[k]});
   const sk=Object.keys(c.R).filter(k=>t[k]);let kina=0,hasP=true;
@@ -381,10 +408,10 @@ function mountItem(c0){
  function rb(){
   const A=[st.N,st.N,st.N];
   q(".sb").textContent=tx("Materiais para fazer cada craft uma vez, já com o combo acontecendo (sem contar falhas).");
-  q(".cb").innerHTML=c.base.map((s,i)=>`${i?"<i>›</i>":""}<span title="${s.sp}">${I(s.k)}</span>`).join("");
+  q(".cb").innerHTML=c.base.map((s,i)=>`${i?"<i>›</i>":""}<span title="${s.sp}" data-b="${s.k}">${I(s.k)}</span>`).join("");
   q(".bg").innerHTML=c.base.map((s,i)=>{const prev=i?c.base[i-1]:null;
-   return `<div class="step"><h3>${I(s.k)}<span>${i+1}. ${s.n} → ${s.sp}</span></h3><div class="meta">${s.ms?tx("Maestria")+" "+s.ms:tx("Maestria n/d")}</div>
-   <div class="att"><b>${A[i]}</b> ${tx("craft(s)")}${prev?` · ${tx("consome")} ${A[i]} ${prev.sp}`:""}</div><div class="meta">${tx("Por craft:")}</div><ul>${Object.entries(s.m).map(([k,v])=>`<li>${I(k,1,v)}<span>${NM[k]||k}</span></li>`).join("")}</ul></div>`}).join("");
+   return `<div class="step" data-b="${s.k}"><h3>${I(s.k)}<span>${i+1}. ${s.n} → ${s.sp}</span></h3><div class="meta">${s.ms?tx("Maestria")+" "+s.ms:tx("Maestria n/d")}</div>
+   <div class="att"><b>${A[i]}</b> ${tx("craft(s)")}${prev?` · ${tx("consome")} ${A[i]} <span data-b="${prev.k}">${prev.sp}</span>`:""}</div><div class="meta">${tx("Por craft:")}</div><ul>${Object.entries(s.m).map(([k,v])=>`<li${bt(k)}>${I(k,1,v)}<span>${NM[k]||k}</span></li>`).join("")}</ul></div>`}).join("");
   const skip=new Set(c.base.map(b=>b.pv).filter(Boolean)),t={};
   c.base.forEach((s,i)=>{for(const k in s.m){if(skip.has(k))continue;t[k]=(t[k]||0)+s.m[k]*A[i]}});
   let xn="";if(st.dx&&t[c.xp.k]){const n=t[c.xp.k];xn=tx("Já inclui {0}× {1} (cada um = {2}).",fmt(Math.ceil(n-1e-9)),NM[c.xp.k],Object.entries(c.xp.parts).map(([p,v])=>v+" "+NM[p]).join(" + "));for(const p in c.xp.parts)t[p]=(t[p]||0)+n*c.xp.parts[p];delete t[c.xp.k]}
@@ -395,6 +422,8 @@ function mountItem(c0){
  qa("[data-v]").forEach(b=>b.onclick=()=>{st.v=b.dataset.v;qa("[data-v]").forEach(x=>x.setAttribute("aria-pressed",x===b));q(".vd").hidden=st.v!=="d";q(".vb").hidden=st.v!=="b"});
  q(".dx").onchange=e=>{st.dx=e.target.checked;rb()};
  q(".nq").onchange=e=>{st.N=Math.max(parseInt(e.target.value)||1,1);e.target.value=st.N;STORE.n[c.id]=st.N;saveS();rb()};
+ qa(".qb").forEach(b=>b.onclick=()=>{const i=q(".nq");i.value=Math.max((parseInt(i.value)||1)+(+b.dataset.d),1);q(".nq").onchange({target:i})});
+ qa(".jump").forEach(b=>b.onclick=()=>b.closest(".vd,.vb").querySelector(".side").scrollIntoView({behavior:"smooth",block:"start"}));
  q(".rs").onclick=()=>{STORE.hv[c.id]={};STORE.hb[c.id]={};STORE.done[c.id]=[0,0,0,0,0,0];delete STORE.n[c.id];saveS();mountItem(c0)};
  rd();rb();
 }
